@@ -35,7 +35,10 @@ app.post('/login', (req, res) => {
     if (username === user.username && password === user.password) {
         res.redirect('/dashboard');
     } else {
-        res.send("Login incorrecto");
+        res.send(`
+            <h2 style="color:red;">Login incorrecto</h2>
+            <a href="/">Volver</a>
+        `);
     }
 });
 
@@ -46,12 +49,12 @@ app.post('/login', (req, res) => {
 app.get('/dashboard', (req, res) => {
 
     let list = users.map((u, i) => `
-    <li>
-        ${u}
-        <a href="/edit/${i}" id="edit-${i}">Editar</a>
-        <a href="/delete/${i}" id="delete-${i}">Eliminar</a>
-    </li>
-`).join('');
+        <li>
+            ${u}
+            <a id="edit-${i}" href="/edit/${i}">Editar</a>
+            <a id="delete-${i}" href="/delete/${i}">Eliminar</a>
+        </li>
+    `).join('');
 
     res.send(`
         <h1>Dashboard</h1>
@@ -72,28 +75,29 @@ app.get('/dashboard', (req, res) => {
 app.post('/add', (req, res) => {
     const { name } = req.body;
 
-    // Validaciones
     if (!name || name.trim() === "") {
-        return res.send("Campo vacío");
+        return res.send(`
+            <h2 style="color:red;">Campo vacío</h2>
+            <a href="/dashboard">Volver</a>
+        `);
     }
 
     if (name.length < 3) {
-        return res.send("Nombre inválido (mínimo 3 caracteres)");
+        return res.send(`
+            <h2 style="color:red;">Nombre inválido (mínimo 3 caracteres)</h2>
+            <a href="/dashboard">Volver</a>
+        `);
     }
 
     if (name.length > 20) {
-        return res.send("Nombre demasiado largo (máximo 20 caracteres)");
+        return res.send(`
+            <h2 style="color:red;">Nombre demasiado largo (máximo 20 caracteres)</h2>
+            <a href="/dashboard">Volver</a>
+        `);
     }
 
     users.push(name);
     res.redirect('/dashboard');
-    if (!name) {
-        return res.send("Campo vacío");
-    }
-
-    if (name.length < 3) {
-        return res.send("Nombre inválido (mínimo 3 caracteres)");
-    }
 });
 
 // =====================
@@ -102,7 +106,6 @@ app.post('/add', (req, res) => {
 
 app.get('/delete/:id', (req, res) => {
     const id = req.params.id;
-
     users.splice(id, 1);
     res.redirect('/dashboard');
 });
@@ -132,17 +135,25 @@ app.post('/update/:id', (req, res) => {
     const id = req.params.id;
     const { name } = req.body;
 
-    // Validaciones
     if (!name || name.trim() === "") {
-        return res.send("Campo vacío");
+        return res.send(`
+            <h2 style="color:red;">Campo vacío</h2>
+            <a href="/dashboard">Volver</a>
+        `);
     }
 
     if (name.length < 3) {
-        return res.send("Nombre inválido (mínimo 3 caracteres)");
+        return res.send(`
+            <h2 style="color:red;">Nombre inválido (mínimo 3 caracteres)</h2>
+            <a href="/dashboard">Volver</a>
+        `);
     }
 
     if (name.length > 20) {
-        return res.send("Nombre demasiado largo");
+        return res.send(`
+            <h2 style="color:red;">Nombre demasiado largo</h2>
+            <a href="/dashboard">Volver</a>
+        `);
     }
 
     users[id] = name;
